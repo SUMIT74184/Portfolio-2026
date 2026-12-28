@@ -1,0 +1,1 @@
+Sumit Rai, above an engineering drawing of Inventendo: eight services joined by a Kafka bus, with the order-created event traced from Order to Warehouse, Billing and Alert.

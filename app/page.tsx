@@ -1,270 +1,196 @@
-'use client'
+import Link from 'next/link'
+import EventDiagram from '@/components/EventDiagram'
+import FlowDiagram from '@/components/FlowDiagram'
+import PlatformDiagram from '@/components/PlatformDiagram'
+import { BookCall, SiteFooter, SiteHeader } from '@/components/SiteChrome'
+import { background, experience, links, projects, toolkit, type Project } from '@/lib/site'
 
-import { useEffect, useState } from 'react'
-import InteractiveBackground from '@/components/InteractiveBackground'
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Sumit Rai',
+  jobTitle: 'Software Developer',
+  knowsAbout: ['Backend engineering', 'Event-driven systems', 'Microservices', 'Applied AI'],
+  sameAs: Object.values(links),
+}
 
-const rawCalUrl = process.env.NEXT_PUBLIC_CAL_URL
-const CAL_URL = rawCalUrl && !rawCalUrl.includes('your-username') && !rawCalUrl.includes('your-handle')
-  ? rawCalUrl
-  : '/contact'
-const isExternalCal = CAL_URL.startsWith('http')
-const heroLines = ['scalable systems.', 'better products.', 'clearer thinking.', 'ambitious builds.', 'what comes next.']
+function ProjectLinks({ project }: { project: Project }) {
+  return (
+    <p className="project-links">
+      {project.links.map((link) => (
+        <a key={link.href} href={link.href} target="_blank" rel="noreferrer">
+          {link.label}
+          <span className="sr-only"> for {project.name}, opens in a new tab</span>
+        </a>
+      ))}
+    </p>
+  )
+}
 
-const projects = [
-  { name: 'Inventendo', category: 'Backend · Logistics intelligence', description: 'An event-driven inventory platform with operational dashboards, anomaly detection, subscriptions, and real-time system insights.', tags: ['Next.js', 'Spring Boot', 'Kafka', 'Kubernetes'], demo: 'https://cloudspan-inventory.lovable.app/', repo: 'https://github.com/SUMIT74184/Inventendo' },
-  { name: 'Wolfdire', category: 'AI · Publishing platform', description: 'A creator publishing platform with monetization, asynchronous analytics, payment workflows, and RAG-enabled article summarization.', tags: ['Next.js', 'Microservices', 'Redis', 'GENAI'], demo: 'https://v0-wolf-dire.vercel.app/', repo: 'https://github.com/SUMIT74184/WolfDir/tree/mc1' },
-  { name: 'Ecomzy', category: 'Web · Student marketplace', description: 'A full-stack marketplace with a product catalog, cart, checkout, admin inventory, role-based access, and predictable client state.', tags: ['MongoDB', 'Express', 'React', 'Redux Toolkit'], repo: 'https://github.com/SUMIT74184/e-commerce' },
-  { name: 'AegisGuard AI', category: 'AI safety · Agentic middleware', description: 'Enterprise safety middleware with a two-tier pipeline for toxic-content classification, prompt-injection defence, explainability tooling, JWT auth, and rate limiting.', tags: ['Python', 'Llama Guard 3', 'QLoRA', 'FastAPI', 'Redis'], demo: 'https://huggingface.co/Timios74/aegisguard-llama-guard', repo: 'https://huggingface.co/Timios74/aegisguard-llama-guard' },
-  { name: 'ProdSuite MultiAgent', category: 'AI · Productivity suite', description: 'A multi-agent productivity system bringing together document-grounded research, code review, prompt evaluation, and LangGraph-powered web research workflows.', tags: ['RAG', 'LangGraph', 'MongoDB', 'Vector DB'], repo: 'https://github.com/SUMIT74184/AI-prod-Suite' },
-]
+/** The strip along the foot of an engineering drawing. */
+function TitleBlock({ project }: { project: Project }) {
+  return (
+    <div className="title-block">
+      <p>
+        <strong>{project.name}</strong> {project.kind}
+      </p>
+      <p>Drawn from its source code</p>
+      <ProjectLinks project={project} />
+    </div>
+  )
+}
 
-const experience = [
-  { role: 'Open Source & Freelance Developer', company: 'Self-employed', period: 'Jan 2025 — Present', text: 'Consulting on backend scalability, microservices, API architecture, React Native apps, and cloud infrastructure.' },
-  { role: 'Software Developer Intern', company: 'Care Chain-AI', period: 'Feb 2025 — Aug 2025', text: 'Built scalable Spring Boot APIs, responsive React applications, AI service integrations, and Dockerized Kafka microservices.' },
-  { role: 'Backend Intern', company: 'Deltecs Pvt Ltd', period: 'May 2024 — Dec 2024', text: 'Contributed to Java and Spring Boot APIs, SQL and MongoDB optimization, containerization, and CI/CD pipelines.' },
-]
+function ProjectNotes({ project }: { project: Project }) {
+  return (
+    <div className="notes">
+      <div>
+        <p className="lede">{project.description}</p>
+        <p className="stack">
+          <strong>Built with</strong> {project.stack.join(', ')}
+        </p>
+      </div>
+      {project.points && (
+        <ul>
+          {project.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
 
-const services = [
-  { title: 'Scalable backend systems', tag: 'Architecture & Scale' },
-  { title: 'REST & GraphQL APIs', tag: 'Microservices & Specs' },
-  { title: 'Kafka event pipelines', tag: 'Realtime Streaming' },
-  { title: 'AI & LLM workflows', tag: 'RAG & Agentic Systems' },
-  { title: 'React Native apps', tag: 'Mobile Engineering' },
-  { title: 'Docker & cloud deployment', tag: 'DevOps & Containers' },
-]
-
-const skillsRow1 = ['Java', 'Spring Boot', 'TypeScript', 'Node.js', 'Next.js', 'FastAPI', 'Kafka', 'Redis']
-const skillsRow2 = ['PostgreSQL', 'MongoDB', 'Docker', 'Kubernetes', 'Python', 'React Native', 'LangGraph', 'GraphQL']
+function Diagram({ project }: { project: Project }) {
+  if (project.system) return <EventDiagram name={project.name} system={project.system} />
+  if (project.platform) return <PlatformDiagram platform={project.platform} />
+  return <FlowDiagram flow={project.flow} />
+}
 
 export default function Page() {
-  const [heroLine, setHeroLine] = useState(0)
-
-  useEffect(() => {
-    const interval = window.setInterval(() => setHeroLine((current) => (current + 1) % heroLines.length), 3200)
-    return () => window.clearInterval(interval)
-  }, [])
+  // The first project opens the page, the next two get a full sheet, the rest are listed.
+  const [lead, ...others] = projects
+  const large = others.slice(0, 2)
+  const rest = others.slice(2)
 
   return (
-    <main>
-      <InteractiveBackground />
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="Sumit Rai home">
-          <span className="wordmark-mark">SR</span>
-          <span>Sumit Rai</span>
-        </a>
-        <nav className="main-nav" aria-label="Main navigation">
-          <a href="#about">About</a>
-          <a href="#projects">Projects</a>
-          <a href="#experience">Experience</a>
-          <a href="/contact">Contact</a>
-        </nav>
-        <a
-          className="header-cta"
-          href={CAL_URL}
-          {...(isExternalCal ? { target: '_blank', rel: 'noreferrer' } : {})}
-        >
-          Schedule a meeting <span aria-hidden="true">↗</span>
-        </a>
-      </header>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+      <a className="skip-link" href="#work">Skip to systems</a>
+      <SiteHeader />
 
-      <div id="top" className="hero-wrap">
-        <section className="hero" aria-labelledby="hero-title">
-          <p className="eyebrow">Software developer · Backend · AI integrations</p>
-          <h1 id="hero-title">
-            Building systems
-            <br />
-            <em key={heroLine}>{heroLines[heroLine]}</em>
-          </h1>
-          <div className="hero-bottom">
-            <p className="hero-intro">
-              I&apos;m Sumit — a software developer focused on scalable backends, thoughtful products, and the space between a good idea and a working system.
+      <main>
+        <div className="blue band">
+          <section className="intro" aria-labelledby="name">
+            <h1 id="name">Sumit Rai</h1>
+            <p>
+              I&apos;m a software developer in Mumbai. I build backends out of small services that talk through events, and
+              the AI features that plug into them. Below is {lead.name}, my inventory platform. Pick an event to trace it.
             </p>
-            <a className="text-link" href="#projects">
-              View selected work <span aria-hidden="true">↓</span>
-            </a>
+          </section>
+
+          <section id="work" aria-labelledby="lead-title">
+            <h2 id="lead-title" className="sr-only">{lead.name}, {lead.kind}</h2>
+            <div className="sheet">
+              <Diagram project={lead} />
+              <TitleBlock project={lead} />
+            </div>
+            <ProjectNotes project={lead} />
+          </section>
+        </div>
+
+        {large.map((project) => (
+          <section key={project.id} id={project.id} className="system band" aria-labelledby={`${project.id}-title`}>
+            <h2 id={`${project.id}-title`}>{project.name}</h2>
+            <ProjectNotes project={project} />
+            <div className="sheet">
+              <Diagram project={project} />
+              <TitleBlock project={project} />
+            </div>
+          </section>
+        ))}
+
+        <section className="more band" aria-labelledby="more-title">
+          <div className="section-head">
+            <h2 id="more-title">More work</h2>
+            <p>Three more from the 80+ projects I&apos;ve built.</p>
+          </div>
+          {rest.map((project) => (
+            <article key={project.id} id={project.id}>
+              <header>
+                <h3>{project.name}</h3>
+                <p>{project.kind}</p>
+                {project.status && <p className="status">{project.status}</p>}
+                <ProjectLinks project={project} />
+              </header>
+              <div>
+                <Diagram project={project} />
+                <ProjectNotes project={project} />
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section id="experience" className="experience blue band" aria-labelledby="experience-title">
+          <h2 id="experience-title">Experience</h2>
+          <div className="experience-grid">
+            <ol className="jobs">
+              {experience.map((job) => (
+                <li key={job.id}>
+                  <p className="period">{job.period}</p>
+                  <div>
+                    <h3>{job.role}</h3>
+                    <p className="company">{job.company}</p>
+                    <p>{job.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="background">
+              {background.map((group) => (
+                <section key={group.title}>
+                  <h3>{group.title}</h3>
+                  <ul>
+                    {group.items.map((item) => (
+                      <li key={item.name}>
+                        <strong>{item.name}</strong>
+                        <span>{item.detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
           </div>
         </section>
-        <div className="hero-note" aria-hidden="true">
-          <span>Active since</span>
-          <strong>2024</strong>
-          <span>Always learning</span>
-        </div>
-      </div>
 
-      <section id="about" className="split-section section-rule" aria-labelledby="about-title">
-        <div className="section-label">
-          <span>01</span>
-          <span>About</span>
-        </div>
-        <div className="section-content about-content">
-          <h2 id="about-title">
-            Curiosity for the
-            <br />
-            <em>whole system.</em>
-          </h2>
-          <div className="about-copy">
-            <p>
-              I work across backend engineering, full-stack web, mobile apps, and AI integrations — turning complex requirements into reliable, usable software.
-            </p>
-            <p>
-              My approach is practical and end-to-end: understand the problem, design the architecture, build with care, and keep learning from what happens in production.
-            </p>
-            <p className="motto">&quot;sumit rai learner&quot;</p>
+        <section id="toolkit" className="toolkit band" aria-labelledby="toolkit-title">
+          <div className="section-head">
+            <h2 id="toolkit-title">Toolkit</h2>
+            <p>What I can take on, and what I build it with.</p>
           </div>
-        </div>
-      </section>
-
-      <section id="projects" className="projects-section section-rule" aria-labelledby="projects-title">
-        <div className="section-label">
-          <span>02</span>
-          <span>Selected work</span>
-        </div>
-        <div className="section-content">
-          <div className="projects-heading">
-            <h2 id="projects-title">
-              Things I&apos;ve
-              <br />
-              <em>been building.</em>
-            </h2>
-            <span className="small-note">
-              80+ projects
-              <br />
-              and counting
-            </span>
-          </div>
-          <div className="project-list">
-            {projects.map((project, index) => (
-              <article className="project-item" key={project.name}>
-                <div className="project-index">0{index + 1}</div>
-                <div>
-                  <span className="project-category">{project.category}</span>
-                  <h3>{project.name}</h3>
-                  <p>{project.description}</p>
-                  <div className="project-tags">
-                    {project.tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                </div>
-                <div className="project-links">
-                  <a href={project.demo || project.repo} target="_blank" rel="noreferrer">
-                    View <span aria-hidden="true">↗</span>
-                  </a>
-                  {project.demo && (
-                    <a href={project.repo} target="_blank" rel="noreferrer">
-                      Code <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="services-section section-rule" aria-labelledby="services-title">
-        <div className="section-label">
-          <span>03</span>
-          <span>What I do</span>
-        </div>
-        <div className="section-content services-content">
-          <h2 id="services-title">
-            From first
-            <br />
-            <em>commit to scale.</em>
-          </h2>
-
-          <div className="service-grid">
-            {services.map((service, index) => (
-              <div className="service-item" key={service.title}>
-                <div className="service-header">
-                  <span>0{index + 1}</span>
-                  <div className="service-pulse-dot" />
-                </div>
-                <h3>
-                  <span>{service.title}</span>
-                  <span className="service-arrow" aria-hidden="true">→</span>
-                </h3>
+          <dl>
+            {toolkit.map((row) => (
+              <div key={row.need}>
+                <dt>{row.need}</dt>
+                <dd>{row.tools.join(', ')}</dd>
               </div>
             ))}
-          </div>
+          </dl>
+        </section>
 
-          <div className="skills-marquee-wrap">
-            <div className="skills-marquee-track">
-              {[...skillsRow1, ...skillsRow1, ...skillsRow1].map((skill, index) => (
-                <span className="skill-chip" key={`${skill}-${index}`}>
-                  <span className="dot" />
-                  {skill}
-                </span>
-              ))}
-            </div>
-            <div className="skills-marquee-track skills-marquee-reverse">
-              {[...skillsRow2, ...skillsRow2, ...skillsRow2].map((skill, index) => (
-                <span className="skill-chip" key={`${skill}-${index}`}>
-                  <span className="dot" />
-                  {skill}
-                </span>
-              ))}
+        <section className="closing blue band" aria-labelledby="closing-title">
+          <h2 id="closing-title">Have a system to build or untangle?</h2>
+          <div>
+            <p>Send me the problem as it stands. I usually reply within 24 hours.</p>
+            <div className="actions">
+              <Link className="button" href="/contact">Send a message</Link>
+              <BookCall className="button button-outline" />
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <section id="experience" className="experience-section section-rule" aria-labelledby="experience-title">
-        <div className="section-label">
-          <span>04</span>
-          <span>Experience</span>
-        </div>
-        <div className="section-content">
-          <h2 id="experience-title">
-            Learning by
-            <br />
-            <em>doing.</em>
-          </h2>
-          <div className="experience-list">
-            {experience.map((item) => (
-              <article className="experience-item" key={item.company}>
-                <div>
-                  <span>{item.period}</span>
-                  <h3>{item.role}</h3>
-                  <strong>{item.company}</strong>
-                </div>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="contact" className="contact-section" aria-labelledby="contact-title">
-        <div className="contact-kicker">Let&apos;s build</div>
-        <div className="contact-main">
-          <h2 id="contact-title">
-            Have a system,
-            <br />
-            <em>or an idea to explore?</em>
-          </h2>
-          <p>Tell me what you&apos;re working on. Start with a note or choose a time for a conversation.</p>
-          <div className="contact-actions">
-            <a
-              className="button button-light"
-              href={CAL_URL}
-              {...(isExternalCal ? { target: '_blank', rel: 'noreferrer' } : {})}
-            >
-              Schedule a meeting <span aria-hidden="true">↗</span>
-            </a>
-            <a className="text-link" href="/contact">
-              Contact me <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <footer className="site-footer">
-        <span>© 2026 Sumit Rai</span>
-        <span>Backend · Web · Mobile · AI</span>
-        <a href="#top">Back to top ↑</a>
-      </footer>
-    </main>
+      <SiteFooter />
+    </>
   )
 }

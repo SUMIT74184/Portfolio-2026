@@ -1,65 +1,71 @@
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 
+const limits = { name: 120, email: 200, agenda: 160, description: 5000 }
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
+}
+
 export async function POST(req: Request) {
+  let body: Record<string, unknown>
   try {
-    const body = await req.json()
-    const { name, agenda, description, email } = body
+    body = await req.json()
+  } catch {
+    return NextResponse.json({ error: 'Expected a JSON body.' }, { status: 400 })
+  }
 
-    if (!name || !agenda || !description) {
-      return NextResponse.json(
-        { error: 'Please provide all required fields (name, agenda, description).' },
-        { status: 400 }
-      )
+  const read = (key: keyof typeof limits) => {
+    const value = body?.[key]
+    return typeof value === 'string' ? value.trim().slice(0, limits[key]) : ''
+  }
+  const name = read('name').replace(/\s+/g, ' ')
+  const agenda = read('agenda').replace(/\s+/g, ' ')
+  const email = read('email')
+  const description = read('description')
+
+  if (!name || !agenda || !description || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return NextResponse.json(
+      { error: 'Please provide your name, a valid email, a subject and a message.' },
+      { status: 400 },
+    )
+  }
+
+  const apiKey = process.env.RESEND_API_KEY
+  const toEmail = process.env.CONTACT_RECEIVER_EMAIL
+  const fromEmail = process.env.RESEND_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>'
+
+  if (!apiKey || !toEmail) {
+    if (process.env.NODE_ENV === 'development') {
+      console.warn('RESEND_API_KEY or CONTACT_RECEIVER_EMAIL is not set. Message not sent.')
+      return NextResponse.json({ success: true, mock: true })
     }
+    // Never report success for a message nobody will receive.
+    console.error('Contact form is not configured: set RESEND_API_KEY and CONTACT_RECEIVER_EMAIL.')
+    return NextResponse.json({ error: 'The contact form is unavailable right now.' }, { status: 503 })
+  }
 
-    const apiKey = process.env.RESEND_API_KEY
-    const toEmail = process.env.CONTACT_RECEIVER_EMAIL || 'your-email@example.com'
-    const fromEmail = process.env.RESEND_FROM_EMAIL || 'Portfolio Contact <onboarding@resend.dev>'
-
-    if (!apiKey) {
-      console.warn('RESEND_API_KEY is not set in environment variables. Message received in development mode:', body)
-      return NextResponse.json({
-        success: true,
-        mock: true,
-        message: 'Message logged in development mode. Set RESEND_API_KEY to send real emails.',
-      })
-    }
-
-    const resend = new Resend(apiKey)
-
-    const response = await resend.emails.send({
+  try {
+    const { error } = await new Resend(apiKey).emails.send({
       from: fromEmail,
       to: [toEmail],
-      replyTo: email || undefined,
-      subject: `Portfolio Contact: ${agenda} (${name})`,
-      text: `New contact request from portfolio:\n\nName: ${name}\nEmail: ${email || 'Not provided'}\nAgenda: ${agenda}\n\nDescription:\n${description}`,
+      replyTo: email,
+      subject: `Portfolio contact: ${agenda} (${name})`,
+      text: `Name: ${name}\nEmail: ${email}\nSubject: ${agenda}\n\n${description}`,
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; padding: 20px; color: #111827; background-color: #f9fafb; border-radius: 8px;">
-          <h2 style="color: #0d9488; margin-bottom: 16px;">New Message from Portfolio Website</h2>
-          <div style="background: white; padding: 20px; border-radius: 6px; border: 1px solid #e5e7eb;">
-            <p style="margin: 0 0 10px 0;"><strong>Name:</strong> ${name}</p>
-            ${email ? `<p style="margin: 0 0 10px 0;"><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>` : ''}
-            <p style="margin: 0 0 10px 0;"><strong>Agenda:</strong> ${agenda}</p>
-            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #f3f4f6;">
-              <strong>Message Context:</strong>
-              <p style="white-space: pre-wrap; margin-top: 8px; color: #374151; line-height: 1.6;">${description}</p>
-            </div>
-          </div>
-          <p style="font-size: 12px; color: #6b7280; margin-top: 20px; text-align: center;">Sent from your portfolio contact form</p>
+        <div style="font-family: Arial, sans-serif; max-width: 600px; color: #15161a;">
+          <h2>New message from your portfolio</h2>
+          <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+          <p><strong>Subject:</strong> ${escapeHtml(agenda)}</p>
+          <p style="white-space: pre-wrap; line-height: 1.6;">${escapeHtml(description)}</p>
         </div>
       `,
     })
-
-    if (response.error) {
-      console.error('Resend delivery error:', response.error)
-      return NextResponse.json({ error: response.error.message }, { status: 500 })
-    }
-
-    return NextResponse.json({ success: true, data: response.data })
-  } catch (err: unknown) {
-    console.error('Contact API error:', err)
-    const message = err instanceof Error ? err.message : 'Internal Server Error'
-    return NextResponse.json({ error: message }, { status: 500 })
+    if (error) throw new Error(error.message)
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    console.error('Contact email failed:', error)
+    return NextResponse.json({ error: 'The message could not be sent.' }, { status: 502 })
   }
 }

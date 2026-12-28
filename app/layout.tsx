@@ -1,22 +1,35 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { Sofia_Sans_Semi_Condensed } from 'next/font/google'
 import './globals.css'
 
+const sofia = Sofia_Sans_Semi_Condensed({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-sofia',
+})
+
+const title = 'Sumit Rai, backend and AI developer'
+const description =
+  'Sumit Rai is a software developer in Mumbai who builds event-driven backends in Java and Spring Boot, and the AI services that plug into them.'
+
 export const metadata: Metadata = {
-  title: 'Sumit Rai — Software Developer · Backend · AI Integrations',
-  description: 'The portfolio of Sumit Rai, a software developer building scalable backends, web and mobile products, and AI integrations.',
-  generator: 'v0.app',
+  title: { default: title, template: '%s | Sumit Rai' },
+  description,
+  icons: { icon: '/brand/favicon.svg', apple: '/brand/apple-touch-icon.png' },
+  openGraph: { type: 'website', title, description, siteName: 'Sumit Rai' },
+  twitter: { card: 'summary_large_image', title, description },
 }
 
 export const viewport: Viewport = {
   colorScheme: 'light',
-  themeColor: '#f5f6fb',
+  themeColor: '#113f94',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="bg-background">
-      <body className="antialiased">
+    <html lang="en" className={sofia.variable}>
+      <body>
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
