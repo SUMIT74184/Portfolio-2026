@@ -101,6 +101,7 @@ export default function Page() {
         {large.map((project) => (
           <section key={project.id} id={project.id} className="system band" aria-labelledby={`${project.id}-title`}>
             <h2 id={`${project.id}-title`}>{project.name}</h2>
+            {project.summary && <p className="summary">{project.summary}</p>}
             <ProjectNotes project={project} />
             <div className="sheet">
               <Diagram project={project} />

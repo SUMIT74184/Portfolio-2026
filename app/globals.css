@@ -534,6 +534,14 @@ strong {
   padding-block: clamp(56px, 7vw, 96px);
 }
 
+.summary {
+  margin-top: 14px;
+  color: var(--line);
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
 .system + .system {
   padding-top: 0;
 }

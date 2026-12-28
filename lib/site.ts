@@ -40,6 +40,8 @@ export type Project = {
   name: string
   kind: string
   status?: string
+  /** One line under the name, for projects with a full sheet. */
+  summary?: string
   description: string
   points?: string[]
   stack: string[]
@@ -126,8 +128,9 @@ export const projects: Project[] = [
     id: 'gradient-garage',
     name: 'Gradient Garage',
     kind: 'Machine learning hub with Git hosting',
+    summary: 'An open source, Hugging Face-style home for machine learning work, with its own Git server.',
     description:
-      'An open source home for models, datasets, demos and libraries, where members also host their own Git repositories. You can compare models side by side, see which model a fine-tune came from, and edit files in the browser.',
+      'Members share models, datasets, demos and libraries, and host their own Git repositories. You can compare models side by side, see which model a fine-tune came from, and edit files in the browser.',
     points: [
       'You clone and push with normal Git. Every push is checked before it’s accepted, and files that are too big are refused.',
       'Imports only contact allowed hosts, never run anything from the repository, and stop at a size and time limit.',
@@ -159,6 +162,7 @@ export const projects: Project[] = [
     id: 'wolfdire',
     name: 'Wolfdire',
     kind: 'Community publishing platform',
+    summary: 'A community site where people post, comment and follow each other.',
     description:
       'Posts, comments, communities and feeds, split into Spring Boot services behind one gateway. Posts are searchable by meaning: each one is embedded with Gemini and stored in pgvector.',
     points: [
