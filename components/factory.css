@@ -1,0 +1,131 @@
+/* The works around the vault door. Line weights and inks match the door. */
+.factory,
+.arch {
+  fill: none;
+  stroke: var(--line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+}
+
+.factory text {
+  fill: var(--line);
+  stroke: none;
+  font: 700 17px/1 var(--font);
+}
+
+.factory .on-crate {
+  fill: var(--ground);
+}
+
+:is(.factory, .arch) .metal { fill: var(--blue); }
+:is(.factory, .arch) .hollow { fill: var(--ground); }
+:is(.factory, .arch) .fill { fill: var(--line); stroke: none; }
+:is(.factory, .arch) .thin { stroke-width: 1.5; }
+:is(.factory, .arch) .tool { stroke-width: 3.5; }
+:is(.factory, .arch) .limb { stroke-width: 6; }
+:is(.factory, .arch) .torso { stroke-width: 13; }
+:is(.factory, .arch) .wheel-rim { stroke-width: 3; }
+:is(.factory, .arch) .sheet-held,
+:is(.factory, .arch) .box-held { fill: var(--ground); stroke-width: 2.5; }
+.factory .plan-ink { stroke-width: 2; }
+.factory .ground { stroke-width: 3; }
+
+:is(.factory, .arch) .hat {
+  fill: var(--line);
+  stroke: var(--ground);
+  stroke-width: 2;
+  paint-order: stroke;
+}
+
+:is(.factory, .arch) .hat.outlined {
+  fill: var(--ground);
+  stroke: var(--line);
+}
+
+.factory .smoke {
+  opacity: 0;
+}
+
+.arch .trolley { transform: translateX(300px); }
+.arch .keystone-held { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-vault] .spin { animation: spin var(--time, 3s) linear infinite; }
+  [data-vault] .spin.back { animation-direction: reverse; }
+  [data-vault] .spin.roller { --time: 1.257s; }
+  [data-vault] .spin.barrow { --time: 1.6s; }
+  [data-vault] .spin.valve { --time: 4s; animation-timing-function: steps(1, jump-none); animation: valve 3s ease-in-out infinite alternate; }
+
+  [data-vault] .piston { animation: piston 0.6s cubic-bezier(0.37, 0, 0.63, 1) var(--late) infinite alternate; }
+  [data-vault] .smoke { animation: smoke 4.2s linear var(--late) infinite; }
+  [data-vault] .crates { animation: crates 12s linear infinite; }
+
+  [data-vault] .arm { transform-origin: 0 -48px; }
+  [data-vault] .hammer { animation: hammer 0.9s cubic-bezier(0.6, 0, 0.9, 0.5) var(--late) infinite; }
+  [data-vault] .shovel { animation: shovel 1.8s ease-in-out var(--late) infinite; }
+  [data-vault] .write { animation: write 0.7s ease-in-out var(--late) infinite alternate; }
+  [data-vault] .point { animation: point 1.6s ease-in-out var(--late) infinite alternate; }
+  [data-vault] .sparks { transform-origin: 30px -18px; animation: sparks 0.5s steps(3) var(--late) infinite; }
+
+  [data-vault] .route { animation: route var(--time) linear infinite; }
+  [data-vault] .leg { transform-origin: 0 -30px; animation: stride 0.5s ease-in-out infinite alternate; }
+  [data-vault] .leg.other { animation-direction: alternate-reverse; }
+
+  [data-vault] .trolley { animation: trolley 12s ease-in-out infinite; }
+  [data-vault] .hook { animation: hook 12s ease-in-out infinite; }
+  [data-vault] .keystone-held { animation: held 12s step-end infinite; }
+  [data-vault] .keystone-set { animation: set 12s step-end infinite; }
+}
+
+/* The pause button holds everyone where they are. */
+.vault[data-still] :is(.factory, .arch) * {
+  animation-play-state: paused !important;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes valve { from { transform: rotate(-70deg); } to { transform: rotate(110deg); } }
+@keyframes piston { to { transform: translateY(34px); } }
+@keyframes smoke {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(26px, -84px); }
+}
+/* Three crates 160 apart, so the belt repeats without a jump. */
+@keyframes crates { to { transform: translateX(480px); } }
+@keyframes hammer {
+  0%, 100% { transform: rotate(-62deg); }
+  45%, 55% { transform: rotate(28deg); }
+}
+@keyframes shovel {
+  0%, 100% { transform: rotate(16deg); }
+  50% { transform: rotate(-34deg); }
+}
+@keyframes write { to { transform: rotate(9deg); } }
+@keyframes point { to { transform: rotate(-16deg); } }
+@keyframes sparks {
+  0% { opacity: 1; transform: scale(0.6); }
+  60% { opacity: 1; transform: scale(1.15) rotate(24deg); }
+  100% { opacity: 0; transform: scale(0.9) rotate(50deg); }
+}
+@keyframes stride { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes route {
+  0% { transform: translateX(var(--from)); }
+  49% { transform: translateX(var(--to)); }
+  50% { transform: translateX(var(--to)) scaleX(-1); }
+  99% { transform: translateX(var(--from)) scaleX(-1); }
+  100% { transform: translateX(var(--from)); }
+}
+/* Bring the keystone over, lower it in, leave it there, go back for the next one. */
+@keyframes trolley {
+  0%, 4% { transform: translateX(300px); }
+  28%, 62% { transform: translateX(0); }
+  88%, 100% { transform: translateX(300px); }
+}
+@keyframes hook {
+  0%, 30% { transform: translateY(-58px); }
+  46%, 52% { transform: translateY(0); }
+  62%, 100% { transform: translateY(-58px); }
+}
+@keyframes held { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes set { 0% { opacity: 0; } 50% { opacity: 1; } 96% { opacity: 0; } }

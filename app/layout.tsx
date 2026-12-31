@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Sofia_Sans_Semi_Condensed } from 'next/font/google'
+import { shutVault } from '@/lib/gate'
 import './globals.css'
 
 const sofia = Sofia_Sans_Semi_Condensed({
@@ -28,8 +29,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={sofia.variable}>
+    // The vault script marks <html> before React loads, which React would otherwise warn about.
+    <html lang="en" className={sofia.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: `(${shutVault})()` }} />
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

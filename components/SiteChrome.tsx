@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import MotionToggle from '@/components/MotionToggle'
 import { calUrl, links } from '@/lib/site'
 
 /** Opens the booking page, or falls back to the contact form when none is set. */
@@ -14,7 +15,8 @@ export function BookCall({ className = 'button' }: { className?: string }) {
   )
 }
 
-export function SiteHeader() {
+/** `motion` adds the pause button, for pages with moving drawings. */
+export function SiteHeader({ motion = false }: { motion?: boolean }) {
   return (
     <header className="site-header band">
       <Link className="site-name" href="/">
@@ -26,7 +28,10 @@ export function SiteHeader() {
         <Link href="/#toolkit">Toolkit</Link>
         <Link href="/contact">Contact</Link>
       </nav>
-      <BookCall className="button button-small" />
+      <div className="header-end">
+        {motion && <MotionToggle />}
+        <BookCall className="button button-small" />
+      </div>
     </header>
   )
 }
