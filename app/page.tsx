@@ -2,7 +2,9 @@ import Link from 'next/link'
 import EventDiagram from '@/components/EventDiagram'
 import FlowDiagram from '@/components/FlowDiagram'
 import PlatformDiagram from '@/components/PlatformDiagram'
+import StockRace from '@/components/StockRace'
 import { BookCall, SiteFooter, SiteHeader } from '@/components/SiteChrome'
+import Vault from '@/components/Vault'
 import { background, experience, links, projects, toolkit, type Project } from '@/lib/site'
 
 const personJsonLd = {
@@ -75,123 +77,128 @@ export default function Page() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
-      <a className="skip-link" href="#work">Skip to systems</a>
-      <SiteHeader />
+      <Vault />
 
-      <main>
-        <div className="blue band">
-          <section className="intro" aria-labelledby="name">
-            <h1 id="name">Sumit Rai</h1>
-            <p>
-              I&apos;m a software developer in Mumbai. I build backends out of small services that talk through events, and
-              the AI features that plug into them. Below is {lead.name}, my inventory platform. Pick an event to trace it.
-            </p>
-          </section>
+      <div id="site">
+        <a className="skip-link" href="#work">Skip to systems</a>
+        <SiteHeader motion />
 
-          <section id="work" aria-labelledby="lead-title">
-            <h2 id="lead-title" className="sr-only">{lead.name}, {lead.kind}</h2>
-            <div className="sheet">
-              <Diagram project={lead} />
-              <TitleBlock project={lead} />
-            </div>
-            <ProjectNotes project={lead} />
-          </section>
-        </div>
+        <main>
+          <div className="blue band">
+            <section className="intro" aria-labelledby="name">
+              <h1 id="name">Sumit Rai</h1>
+              <p>
+                I&apos;m a software developer in Mumbai. I build backends out of small services that talk through events, and
+                the AI features that plug into them. Below is {lead.name}, my inventory platform. Pick an event to trace it.
+              </p>
+            </section>
 
-        {large.map((project) => (
-          <section key={project.id} id={project.id} className="system band" aria-labelledby={`${project.id}-title`}>
-            <h2 id={`${project.id}-title`}>{project.name}</h2>
-            {project.summary && <p className="summary">{project.summary}</p>}
-            <ProjectNotes project={project} />
-            <div className="sheet">
-              <Diagram project={project} />
-              <TitleBlock project={project} />
-            </div>
-          </section>
-        ))}
-
-        <section className="more band" aria-labelledby="more-title">
-          <div className="section-head">
-            <h2 id="more-title">More work</h2>
-            <p>Three more from the 80+ projects I&apos;ve built.</p>
+            <section id="work" aria-labelledby="lead-title">
+              <h2 id="lead-title" className="sr-only">{lead.name}, {lead.kind}</h2>
+              <div className="sheet">
+                <Diagram project={lead} />
+                <TitleBlock project={lead} />
+              </div>
+              <ProjectNotes project={lead} />
+              {lead.trial && <StockRace trial={lead.trial} />}
+            </section>
           </div>
-          {rest.map((project) => (
-            <article key={project.id} id={project.id}>
-              <header>
-                <h3>{project.name}</h3>
-                <p>{project.kind}</p>
-                {project.status && <p className="status">{project.status}</p>}
-                <ProjectLinks project={project} />
-              </header>
-              <div>
+
+          {large.map((project) => (
+            <section key={project.id} id={project.id} className="system band" aria-labelledby={`${project.id}-title`}>
+              <h2 id={`${project.id}-title`}>{project.name}</h2>
+              {project.summary && <p className="summary">{project.summary}</p>}
+              <ProjectNotes project={project} />
+              <div className="sheet">
                 <Diagram project={project} />
-                <ProjectNotes project={project} />
+                <TitleBlock project={project} />
               </div>
-            </article>
+            </section>
           ))}
-        </section>
 
-        <section id="experience" className="experience blue band" aria-labelledby="experience-title">
-          <h2 id="experience-title">Experience</h2>
-          <div className="experience-grid">
-            <ol className="jobs">
-              {experience.map((job) => (
-                <li key={job.id}>
-                  <p className="period">{job.period}</p>
-                  <div>
-                    <h3>{job.role}</h3>
-                    <p className="company">{job.company}</p>
-                    <p>{job.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="background">
-              {background.map((group) => (
-                <section key={group.title}>
-                  <h3>{group.title}</h3>
-                  <ul>
-                    {group.items.map((item) => (
-                      <li key={item.name}>
-                        <strong>{item.name}</strong>
-                        <span>{item.detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
+          <section className="more band" aria-labelledby="more-title">
+            <div className="section-head">
+              <h2 id="more-title">More work</h2>
+              <p>Three more from the 80+ projects I&apos;ve built.</p>
             </div>
-          </div>
-        </section>
-
-        <section id="toolkit" className="toolkit band" aria-labelledby="toolkit-title">
-          <div className="section-head">
-            <h2 id="toolkit-title">Toolkit</h2>
-            <p>What I can take on, and what I build it with.</p>
-          </div>
-          <dl>
-            {toolkit.map((row) => (
-              <div key={row.need}>
-                <dt>{row.need}</dt>
-                <dd>{row.tools.join(', ')}</dd>
-              </div>
+            {rest.map((project) => (
+              <article key={project.id} id={project.id}>
+                <header>
+                  <h3>{project.name}</h3>
+                  <p>{project.kind}</p>
+                  {project.status && <p className="status">{project.status}</p>}
+                  <ProjectLinks project={project} />
+                </header>
+                <div>
+                  <Diagram project={project} />
+                  <ProjectNotes project={project} />
+                </div>
+              </article>
             ))}
-          </dl>
-        </section>
+          </section>
 
-        <section className="closing blue band" aria-labelledby="closing-title">
-          <h2 id="closing-title">Have a system to build or untangle?</h2>
-          <div>
-            <p>Send me the problem as it stands. I usually reply within 24 hours.</p>
-            <div className="actions">
-              <Link className="button" href="/contact">Send a message</Link>
-              <BookCall className="button button-outline" />
+          <section id="experience" className="experience blue band" aria-labelledby="experience-title">
+            <h2 id="experience-title">Experience</h2>
+            <div className="experience-grid">
+              <ol className="jobs">
+                {experience.map((job) => (
+                  <li key={job.id}>
+                    <p className="period">{job.period}</p>
+                    <div>
+                      <h3>{job.role}</h3>
+                      <p className="company">{job.company}</p>
+                      <p>{job.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <div className="background">
+                {background.map((group) => (
+                  <section key={group.title}>
+                    <h3>{group.title}</h3>
+                    <ul>
+                      {group.items.map((item) => (
+                        <li key={item.name}>
+                          <strong>{item.name}</strong>
+                          <span>{item.detail}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
-      </main>
+          </section>
 
-      <SiteFooter />
+          <section id="toolkit" className="toolkit band" aria-labelledby="toolkit-title">
+            <div className="section-head">
+              <h2 id="toolkit-title">Toolkit</h2>
+              <p>What I can take on, and what I build it with.</p>
+            </div>
+            <dl>
+              {toolkit.map((row) => (
+                <div key={row.need}>
+                  <dt>{row.need}</dt>
+                  <dd>{row.tools.join(', ')}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section className="closing blue band" aria-labelledby="closing-title">
+            <h2 id="closing-title">Have a system to build or untangle?</h2>
+            <div>
+              <p>Send me the problem as it stands. I usually reply within 24 hours.</p>
+              <div className="actions">
+                <Link className="button" href="/contact">Send a message</Link>
+                <BookCall className="button button-outline" />
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <SiteFooter />
+      </div>
     </>
   )
 }

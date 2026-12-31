@@ -12,11 +12,25 @@ export const links = {
   huggingface: 'https://huggingface.co/Timios74',
 }
 
+/** The door in front of the home page. Change the code and its hint together. */
+export const vault = {
+  code: '74184',
+  text: 'My portfolio is behind this door. Turn the dial or type the code to open it.',
+  hint: 'The code is the number in my GitHub name, SUMIT74184.',
+}
+
 /** A service on the event bus. `store` is the database it owns. */
 export type Service = { id: string; name: string; note: string; store?: string }
 
 /** One Kafka topic: who publishes it, who listens, and what happens. */
-export type BusEvent = { topic: string; from: string; to: string[]; story: string }
+export type BusEvent = {
+  topic: string
+  from: string
+  to: string[]
+  story: string
+  /** Set when a person's request through the gateway is what starts it. */
+  request?: boolean
+}
 
 export type EventSystem = {
   entry: { name: string; note: string }[]
@@ -33,7 +47,13 @@ export type Flow = {
 }
 
 /** A product with several modules, drawn in layers from the way in to the storage. */
-export type Platform = { entry: Step[]; api: Step; modules: Step[]; base: Step[] }
+export type Platform = { entry: Step[]; api: Step; modules: Step[]; base: Step[]; routes: Route[] }
+
+/** One request a platform handles, by box name: where it comes in, what does the work, and what it touches. */
+export type Route = { label: string; via: string; module: string; stores: string[] }
+
+/** A test from the project that visitors can run in the browser. */
+export type Trial = { title: string; text: string; note: string; requests: number; units: number; workers: number }
 
 export type Project = {
   id: string
@@ -44,6 +64,7 @@ export type Project = {
   summary?: string
   description: string
   points?: string[]
+  trial?: Trial
   stack: string[]
   links: { label: string; href: string }[]
 } & (
@@ -66,6 +87,15 @@ export const projects: Project[] = [
       'A message that keeps failing is retried, then moved to a dead-letter topic instead of blocking the queue.',
       'Rule-based agents suggest reorders and transfers and flag unusual stock changes. People approve them.',
     ],
+    // The same numbers as StockCorrectnessTest in the Inventory service.
+    trial: {
+      title: 'Run the stock test yourself',
+      text: 'Each request checks the stock, then reserves one unit. The lock makes them take turns. Take it away and see what happens.',
+      note: 'This is the logic of my Java test, running live in your browser and slowed down to watch.',
+      requests: 50,
+      units: 20,
+      workers: 16,
+    },
     stack: ['Java', 'Spring Boot', 'Spring Cloud Gateway', 'Kafka', 'PostgreSQL', 'Redis', 'React', 'Docker', 'GitHub Actions'],
     links: [
       { label: 'Live demo', href: 'https://cloudspan-inventory.lovable.app/' },
@@ -90,6 +120,7 @@ export const projects: Project[] = [
         {
           topic: 'order-created',
           from: 'order',
+          request: true,
           to: ['warehouse', 'billing', 'alert'],
           story:
             'Order first reserves every line with Inventory over HTTP, all or nothing. Then it announces the order, and an agent inside Order picks a warehouse for it.',
@@ -118,6 +149,7 @@ export const projects: Project[] = [
         {
           topic: 'order-cancelled',
           from: 'order',
+          request: true,
           to: ['inventory', 'warehouse', 'billing', 'alert'],
           story: 'One cancellation reaches the four services that need to react, without Order calling any of them.',
         },
@@ -156,6 +188,13 @@ export const projects: Project[] = [
         { name: 'PostgreSQL', note: 'content, accounts and import jobs' },
         { name: 'Git storage', note: 'a bare repository on disk for each project' },
       ],
+      routes: [
+        { label: 'Pushing a branch', via: 'Git clients', module: 'Git hosting', stores: ['Git storage'] },
+        { label: 'Browsing models', via: 'Website', module: 'Catalogue', stores: ['PostgreSQL'] },
+        { label: 'Importing a repository', via: 'Website', module: 'Importer', stores: ['PostgreSQL', 'Git storage'] },
+        { label: 'Refreshing model stats', via: 'Admin panel', module: 'Model sync', stores: ['PostgreSQL'] },
+        { label: 'Inviting a member', via: 'Admin panel', module: 'Accounts', stores: ['PostgreSQL'] },
+      ],
     },
   },
   {
@@ -191,6 +230,7 @@ export const projects: Project[] = [
         {
           topic: 'post.created',
           from: 'post',
+          request: true,
           to: ['auth', 'social', 'feed', 'analytics'],
           story:
             'Four services react to a new post. Post also listens to its own event, so it can create the search embedding in the background.',
@@ -198,12 +238,14 @@ export const projects: Project[] = [
         {
           topic: 'comment.added',
           from: 'post',
+          request: true,
           to: ['analytics', 'notification'],
           story: 'The author is notified and the post’s activity is counted, both without slowing down the comment.',
         },
         {
           topic: 'user.registered',
           from: 'auth',
+          request: true,
           to: ['analytics'],
           story: 'Analytics counts the new account without ever reading the auth database.',
         },
@@ -260,6 +302,13 @@ export const projects: Project[] = [
         { name: 'PostgreSQL', note: 'app data and the workflow queue' },
         { name: 'ChromaDB', note: 'document vectors' },
         { name: 'AI models', note: 'included, or your own key' },
+      ],
+      routes: [
+        { label: 'Asking about a PDF', via: 'Web app', module: 'Research assistant', stores: ['ChromaDB', 'AI models'] },
+        { label: 'Reviewing a pull request', via: 'GitHub App', module: 'Code reviewer', stores: ['PostgreSQL', 'AI models'] },
+        { label: 'Queuing a workflow', via: 'Web app', module: 'Workflows', stores: ['PostgreSQL'] },
+        { label: 'Reviewing local files', via: 'lumina CLI', module: 'Code reviewer', stores: ['AI models'] },
+        { label: 'Testing a prompt', via: 'Web app', module: 'Prompt library', stores: ['PostgreSQL', 'AI models'] },
       ],
     },
   },
